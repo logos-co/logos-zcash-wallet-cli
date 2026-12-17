@@ -39,6 +39,10 @@ pub trait ZcashWalletCliModule: Send + Sync + 'static {
     fn clear_suspect(&self, server_id: String) -> String;
     /// Reads from the local node over IPC, broadcasts over Tor; needs the custodian role.
     fn set_local_node(&self, enabled: bool) -> String;
+    /// Selects which local-node module to read from (`zebrad_module`, `zakurad_module`, or `""` for auto).
+    fn set_local_node_module(&self, module: String) -> String;
+    /// Lets reads of history a pruned local node dropped go to the public servers (over Tor); off by default.
+    fn set_pruned_fallback(&self, on: bool) -> String;
     fn local_node(&self) -> String;
     /// What goes through Tor on every network: `all`, `identifying` or `none`. Needs the
     /// custodian role, and no wallet open.
@@ -215,6 +219,14 @@ impl ZcashWalletCliModule for ZcashWalletCliModuleImpl {
 
     fn set_local_node(&self, enabled: bool) -> String {
         custodian(modules().zcash_wallet_backend.set_local_node(enabled))
+    }
+
+    fn set_local_node_module(&self, module: String) -> String {
+        custodian(modules().zcash_wallet_backend.set_local_node_module(&module))
+    }
+
+    fn set_pruned_fallback(&self, on: bool) -> String {
+        custodian(modules().zcash_wallet_backend.set_pruned_fallback(on))
     }
 
     fn local_node(&self) -> String {
